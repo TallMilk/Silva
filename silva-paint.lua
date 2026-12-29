@@ -125,6 +125,12 @@ function M.render(o)
   local w=ceil(o.width*s)
   local red,green,blueChannel={},{},{}
   for i=1,w*h do red[i],green[i],blueChannel[i]=255,255,255 end
+  local forest=o.forest and o.forest.profile and o.forest
+  local scales,reaches={},{}
+  local mapping=forest
+  if forest then
+    for j=0,h-1 do scales[j],reaches[j]=forest.profile((j+.5)/s) end
+  end
   -- Intersect a brush outline with horizontal scanlines, in pairs.
   local function poly(v,col,alpha)
     local rows,lo,hi={},h,-1
@@ -149,7 +155,12 @@ function M.render(o)
       if row then
         table.sort(row)
         for j=1,#row-1,2 do
-          for k=y0*w+1+max(0,row[j]),y0*w+min(w,row[j+1]) do
+          local left,right=row[j],row[j+1]
+          if mapping then
+            left,right=floor(.5+left*scales[y0]),floor(.5+right*scales[y0])
+            if forest.right then left,right=w-right,w-left end
+          end
+          for k=y0*w+1+max(0,left),y0*w+min(w,right) do
             red[k],green[k],blueChannel[k]=red[k]*f+r,green[k]*f+g,blueChannel[k]*f+b
           end
         end
@@ -274,7 +285,7 @@ function M.render(o)
   -- The far wood dissolves into a yellow clearing behind the main fork.
   local adaptive=o.space~=nil
   local primary=adaptive and o.sites[1]
-  local woodland=not adaptive or (primary.x<152 and primary.r>82 and primary.h>775 and o.woodland~=false)
+  local woodland=forest or not adaptive or (not o.forest and primary.x<152 and primary.r>82 and primary.h>775 and o.woodland~=false)
   local light=R(139,169)
   if woodland then
   for i=1,85 do
@@ -334,11 +345,12 @@ function M.render(o)
       twig(q[1],q[2],R(-2.25,-.5),R(34,99),R(1.1,4.4),3,pine,jade,moss)
     end
   end
-  if not adaptive then
+  if not adaptive or forest then
   -- Root flare, bent leader and arching limbs. Independent scaffold per seed.
   local root,knee,elbow,fork=R(34,68),R(28,87),R(23,74),R(55,98)
   local main=branch({{root-6,945,53},{root,902,33},{root-5,843,23},{knee,634,18},{elbow,471,15},{fork,303,13},
     {fork+R(-35,12),190,11},{R(36,112),64,8},{R(55,174),-42,3}},mix(ink,bark,.46),.98,.037,true)
+  if forest then forest.leader=main end
   for j=1,6 do
     local x=root+R(-40,60)
     branch({{root,852,12},{x,918,R(5,12)},{x+R(-90,90),R(920,959),.3}},bark,.83,.07,true)
@@ -415,7 +427,7 @@ function M.render(o)
     local r=R(.28,1.82)
     dab(x,y,r,r,R(0,6),chance(.76) and white or sun,R(.46,.98),.24)
   end
-  if not adaptive then
+  if not adaptive or forest then
   -- Fine outriders follow the rim of the canopy.
   for i=1,5 do
     local x=R(184,341)
@@ -434,7 +446,28 @@ function M.render(o)
   if adaptive then
     -- Fade only the distant forest. The independent leaders and tips drawn
     -- afterwards can extend far beyond that silhouette.
-    if woodland then
+    mapping=nil
+    if forest then
+      -- Lift pigment from the distant layers before growing the new forks.
+      local rand=random(o.seed+241)
+      local a,b,c=noise(rand,36,o.width),noise(rand,12,o.width),noise(rand,3,o.width)
+      for j=0,h-1 do
+        local y=(j+.5)/s
+        local extent=scales[j]*(183+9*sin(y*.032)+9*cos(y*.017)
+          +248*exp(-(y/81)^2)+177*exp(-((1000-y)/89)^2))
+        for i=0,w-1 do
+          local k=j*w+i+1
+          if green[k]<255 then
+            -- The rounded-up final pixel may straddle the right page edge.
+            local x=max(0,forest.x((i+.5)/s))
+            local q=min(extent,reaches[j]-9)-x+(21*a(x,y)+17*b(x,y)+9*c(x,y))*min(1,scales[j]^.54)
+            local dark=clamp((179-green[k])/117)
+            local f=.34*smooth((q+5)/40)+.66*smooth((q+dark*27-5)/10)
+            red[k],green[k],blueChannel[k]=255+(red[k]-255)*f,255+(green[k]-255)*f,255+(blueChannel[k]-255)*f
+          end
+        end
+      end
+    elseif woodland then
       local rand=random(o.seed+241)
       local a,b,c=noise(rand,36,o.width),noise(rand,12,o.width),noise(rand,3,o.width)
       for j=0,h-1 do
@@ -450,10 +483,16 @@ function M.render(o)
         end
       end
     end
-    o.woodland=woodland
-    stats=require("silva-grove").grow(o,{colors={ink,pine,jade,moss,leaf,lime,sun,mist,blue,bark,rust,gold},
+    o.woodland=woodland and true or false
+    local brush={twig=twig,foliage=foliage,colors={ink,pine,jade,moss,leaf,lime,sun,mist,blue,bark,rust,gold},
       random=random,stream=function(n) R=random(n) end,dab=dab,mark=mark,branch=branch,
-      stroke=stroke,cloud=cloud,mix=mix})
+      stroke=stroke,cloud=cloud,mix=mix}
+    if o.forest then require("silva-forest").floor(o,brush,false) end
+    local stand
+    if forest then stand=require("silva-forest").extend(forest,o,brush) end
+    stats=require("silva-grove").grow(o,brush)
+    if o.forest then require("silva-forest").floor(o,brush,true) end
+    if stand then stats[#stats+1]=stand end
     if (o.water or .68)>0 then
       wet=require("silva-water").solve(w,h,s,{red,green,blueChannel},field,random(o.seed+15),o.water or .68)
     end
@@ -527,10 +566,11 @@ function M.render(o)
         local granule=grain(-5,5)+d*5+f*6-max(0,contrast)*.41
         local lum=adaptive and smooth((g-45)/63) or clamp((g-28)/54)
         local glow=0
-        if woodland and y>210 and y<844 and x<259 then
-          local t=(light-x)/rayY
+        local sunX=forest and forest.x(x)/scales[j] or x
+        if woodland and y>210 and y<844 and sunX<259 then
+          local t=(light-sunX)/rayY
           local ray=.77*exp(-((t-.3)*27)^2)+.52*exp(-((t-.145)*43)^2)+.47*exp(-((t-.49)*12)^2)+.35*exp(-((t+.04)*13)^2)+.31*exp(-((t-.22)*98)^2)
-          glow=(ray*(1+a*.3)*smooth((y-232)/59)*smooth((827-y)/369)+.39*exp(-((x-light)/56)^2-((y-316)/106)^2))*lum
+          glow=(ray*(1+a*.3)*smooth((y-232)/59)*smooth((827-y)/369)+.39*exp(-((sunX-light)/56)^2-((y-316)/106)^2))*lum
         end
         if adaptive and r>=254.8 and g>=254.8 and c>=254.8 then fade=0 end
         local t=fade*(o.strength or 1)

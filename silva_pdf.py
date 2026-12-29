@@ -116,7 +116,7 @@ def paint(args):
                 for rect in boxes:
                     print(*rect, file=f)
         if pages:
-            subprocess.run(["texlua", "paint-page.lua", folder, str(len(pages))], cwd=HERE, check=True)
+            subprocess.run(["texlua", "paint-page.lua", folder, str(len(pages)), args.layout], cwd=HERE, check=True)
         for index, (num, _, _, _) in enumerate(pages, 1):
             png = Path(folder) / f"{index}.png"
             if png.exists():
@@ -129,6 +129,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("input", type=Path)
     cli.add_argument("output", type=Path)
+    cli.add_argument("--layout", choices=["auto", "forest", "adaptive"], default="auto")
     cli.add_argument("--trees", type=int, choices=range(1, 7), default=3)
     cli.add_argument("--species", choices=["mixed","oak","cherry","birch","willow","spruce"], default="mixed")
     cli.add_argument("--palette", choices=["glade","rain","honey"], default="glade")

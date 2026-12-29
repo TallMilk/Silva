@@ -12,10 +12,10 @@ local function paint(base)
   for line in file:lines() do space.protect(numbers(line)) end
   file:close()
   space.finish()
-  local sites=space.sites(count)
-  if #sites==0 then print("no viable site");return end
+  local sites,forest=require("silva-forest").plan(width,space,count,"auto",species,arg[3])
+  if #sites==0 and not (forest and forest.profile) then print("no viable site");return end
   local bytes,stats=require("silva-paint").render{width=width,height=height,seed=seed,
-    space=space,sites=sites,water=water,strength=strength,species=species,palette=palette}
+    forest=forest,space=space,sites=sites,water=water,strength=strength,species=species,palette=palette}
   local out=assert(io.open(base..".png","wb"));assert(out:write(bytes));out:close()
   for i,t in ipairs(stats) do
     print(string.format("%s at %.0f,%.0f | %d segments, %d shaded buds",t.species,t.x,t.y,t.arcs,t.shaded))

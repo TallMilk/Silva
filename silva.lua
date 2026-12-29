@@ -62,14 +62,14 @@ function M.plan(box,o)
   local flip=o.side=="right" or (o.layout=="classic" and o.side=="auto" and right>left+65536)
   local clearance=number(o.clearance,0,Ht,false)
   local available=(flip and right or left)-clearance
-  local adaptive=o.layout=="adaptive" or o.layout=="auto"
-  assert(adaptive or o.layout=="classic","Expected layout auto, adaptive or classic")
+  local adaptive=o.layout=="adaptive" or o.layout=="auto" or o.layout=="forest"
+  assert(adaptive or o.layout=="classic","Expected layout auto, forest, adaptive or classic")
   if not adaptive and available<.43*inch then log("Insufficient space, skipping page "..o.page); return end
   local height=min(3600,floor(Ht/inch*number(o.dpi,72,300,true)+.5))
   local scale=adaptive and 1 or min(1.35,available/Ht*1000/211)
   local unit=Ht*scale/1000
   local width=min(504,floor(W/unit*.91))
-  local space,sites,mask
+  local space,sites,mask,forest
   local trees=number(o.trees,1,6,true)
   local water=number(o.water,0,1,false)
   if adaptive then
@@ -97,8 +97,8 @@ function M.plan(box,o)
   if not seen then return end
   if adaptive then
     mask=space.finish()
-    sites=space.sites(trees,o.side)
-    if #sites==0 then log("No planting site on page "..o.page);return end
+    sites,forest=require("silva-forest").plan(width,space,trees,o.side,o.species,o.layout)
+    if #sites==0 and not (forest and forest.profile) then log("No planting site on page "..o.page);return end
   else
     -- A branch can spread into a large gap, but cannot abruptly jut between lines.
     local function spread(x) return x<185 and 1 or 4 end
@@ -109,15 +109,15 @@ function M.plan(box,o)
   local strength=number(o.strength,0,1,false)
   if strength==0 then return end
   assert(paint.palettes[o.palette],"Unknown Silva palette: "..o.palette)
-  local revision="silva-0.3.1"
-  local key=table.concat({revision,o.side,mask or "classic",o.species,trees,water,seed,o.palette,height,width,tostring(flip),strength,table.concat(profile,",",0,1000)},":")
+  local revision="silva-0.4.1"
+  local key=table.concat({revision,o.layout,o.side,mask or "classic",o.species,trees,water,seed,o.palette,height,width,tostring(flip),strength,table.concat(profile,",",0,1000)},":")
   local filename="silva-"..md5.sumhexa(key)..".png"
   local f=io.open(filename,"rb")
   if f then
     f:close()
   else
     log("Painting "..o.palette.." seed "..seed.." at "..height.." px")
-    local bytes,stats=paint.render{space=space,sites=sites,species=o.species,water=water,height=height,width=width,seed=seed,palette=o.palette,flip=flip,
+    local bytes,stats=paint.render{forest=forest,space=space,sites=sites,species=o.species,water=water,height=height,width=width,seed=seed,palette=o.palette,flip=flip,
       strength=strength,limit=function(y) local j=floor(y); return profile[j]+(y-j)*(profile[j+1]-profile[j]) end}
     for _,tree in ipairs(stats or {}) do
       log(string.format("%s at (%.0f,%.0f), %d limbs, %d routed, %.0f reach",tree.species,
