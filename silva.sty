@@ -1,0 +1,58 @@
+%% Silva -- decorative watercolor margins for LuaLaTeX
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{silva}[2026/12/29 v0.3 Procedural woodland]
+\RequirePackage{iftex}
+\RequireLuaTeX
+\RequirePackage{keyval}
+\makeatletter
+\newif\ifsilvaenabled \silvaenabledtrue
+\def\silva@seed{17}
+\def\silva@layout{auto}
+\define@key{silva}{layout}{\def\silva@layout{#1}}
+\def\silva@water{0.68}
+\define@key{silva}{water}{\def\silva@water{#1}}
+\def\silva@trees{3}
+\define@key{silva}{trees}{\def\silva@trees{#1}}
+\def\silva@species{mixed}
+\define@key{silva}{species}{\def\silva@species{#1}}
+\def\silva@palette{glade}
+\def\silva@side{auto}
+\def\silva@dpi{144}
+\def\silva@clearance{12pt}
+\def\silva@strength{1}
+\def\silva@step{0}
+\define@key{silva}{seed}{\def\silva@seed{#1}}
+\define@key{silva}{palette}{\def\silva@palette{#1}}
+\define@key{silva}{side}{\def\silva@side{#1}}
+\define@key{silva}{dpi}{\def\silva@dpi{#1}}
+\define@key{silva}{clearance}{\def\silva@clearance{#1}}
+\define@key{silva}{strength}{\def\silva@strength{#1}}
+\define@key{silva}{step}{\def\silva@step{#1}}
+\newcommand*\SilvaSetup[1]{\setkeys{silva}{#1}}
+\newcommand*\SilvaOff{\silvaenabledfalse}
+\newcommand*\SilvaOn{\silvaenabledtrue}
+\DeclareOption{plain}{\SilvaOff}
+\DeclareOption*{\expandafter\SilvaSetup\expandafter{\CurrentOption}}
+\ProcessOptions\relax
+\directlua{silva=require("silva")}
+\AddToHook{shipout/before}[silva]{%
+  \ifsilvaenabled
+  \directlua{silva.plan(\number\ShipoutBox,{
+    species="\luaescapestring{\silva@species}",
+    trees="\luaescapestring{\silva@trees}",
+    water="\luaescapestring{\silva@water}",
+    layout="\luaescapestring{\silva@layout}",
+    seed="\luaescapestring{\silva@seed}",palette="\luaescapestring{\silva@palette}",
+    side="\luaescapestring{\silva@side}",dpi="\luaescapestring{\silva@dpi}",
+    strength="\luaescapestring{\silva@strength}",step="\luaescapestring{\silva@step}",
+    clearance=\number\dimexpr\silva@clearance\relax,
+    even=\if@twoside\ifodd\c@page false\else true\fi\else false\fi,
+    page=1+\number\ReadonlyShipoutCounter})}%
+  \fi}
+\AddToHook{shipout/background}[silva]{%
+  \ifsilvaenabled
+  \put(0pt,-\paperheight){\hbox to 0pt{%
+    \directlua{silva.place()}\hss}}%
+  \fi}
+\makeatother
+\endinput

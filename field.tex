@@ -1,0 +1,72 @@
+% Two uneven layouts, one adaptive background per page.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=48bp,right=48bp,top=54bp,bottom=40bp]{geometry}
+\usepackage{fontspec,xcolor,silva}
+\setmainfont{TeX Gyre Pagella}[Ligatures=NoCommon]
+\setsansfont{TeX Gyre Heros}[Ligatures=NoCommon]
+\definecolor{ink}{HTML}{183D34}
+\definecolor{fern}{HTML}{517261}
+\definecolor{clay}{HTML}{9C5339}
+\setlength\parindent{0pt}
+\pagestyle{empty}
+\SilvaSetup{clearance=13pt,seed=17,dpi=132,side=left,trees=1}
+\ifdefined\Plain\SilvaOff\fi
+\newcommand{\labeltext}[1]{{\sffamily\bfseries\color{clay}\fontsize{9}{11}\selectfont #1\par}}
+\newcommand{\titletext}[1]{{\fontsize{38}{41}\selectfont #1\par}}
+\newcommand{\headtext}[1]{{\fontsize{19}{22}\selectfont #1\par}\vspace{6bp}}
+\newcommand{\entry}[3]{\noindent\hspace*{#1bp}\begin{minipage}[t]{#2bp}\raggedright
+\fontsize{11.8}{16}\selectfont #3\end{minipage}\par}
+\begin{document}
+\color{ink}\hyphenpenalty=10000
+\entry{150}{354}{\labeltext{SILVA\quad / \quad FIELD NOTES\qquad 01}
+\vspace{13bp}\titletext{The edge of light}
+\vspace{12bp}At the bend in the creek, the oaks lean over the water. In the still pools below, their crowns almost meet.}
+\vspace{67bp}
+\entry{300}{209}{\headtext{A gap in the canopy}
+A winter storm took the tallest alder. By April, one low branch of the old oak had opened a fan of pale leaves into the gap.}
+\vspace{55bp}
+\entry{134}{365}{\headtext{Reading the bark}
+The sun catches the ridges on the west side of the trunk. In the furrows, a thin line of moss stays dark long after the last drops of rain have left the leaves.}
+\vspace{66bp}
+\entry{264}{245}{\headtext{Below the roots}
+The bank is hollow here. From the far side of the creek I can see a narrow shelf of clay and the fine roots hanging through it.}
+\vfill
+\entry{177}{333}{\labeltext{QUERCUS\qquad OAK\hfill GLADE\quad / \quad 17}}
+\clearpage
+\SilvaSetup{seed=81,side=right,palette=rain,trees=1}
+\entry{0}{363}{\labeltext{SILVA\quad / \quad FIELD NOTES\qquad 02}
+\vspace{13bp}\titletext{After the rain}
+\vspace{12bp}The path divides above the stream. I take the higher trail and stop at the first dry stone.}
+\vspace{54bp}
+\entry{0}{201}{\headtext{High ground}
+Higher on the bank, raindrops cling to the ends of the needles. A slight breeze sends them down in a brief second shower.}
+\vspace{50bp}
+\entry{0}{361}{\headtext{The crossing}
+A footbridge spans the channel. The boards are silver at the center and a deep green along the edges, where the boots of passing walkers rarely land.}
+\vspace{58bp}
+\entry{0}{195}{\headtext{A sheltered bank}
+On the other side, the water is still. One long twig trails in the current. Its tip draws a small circle over and over.}
+\vfill
+\entry{0}{331}{\labeltext{WOODLAND STUDIES\hfill RAIN\quad / \quad 81}}
+\clearpage
+\SilvaSetup{seed=18,side=left,palette=glade,trees=2,clearance=11pt}
+\entry{0}{508}{\labeltext{SILVA\quad / \quad FIELD NOTES\qquad 03}
+\vspace{13bp}\titletext{Two trees in April}
+\vspace{10bp}The birches have just begun to leaf out. Across the path, the cherry is already shedding its first petals.}
+\vspace{32bp}
+{\color{fern!45}\hrule height .55bp}
+\noindent\hbox to \linewidth{\color{fern!45}\vrule width .55bp height 306bp\hfil
+\vrule width .55bp height 306bp\hfil\vrule width .55bp height 306bp}\par
+{\color{fern!45}\hrule height .55bp}
+\vspace{17bp}
+\noindent\begin{minipage}[t]{235bp}\raggedright
+\headtext{Birch}
+Several pale stems rise from one patch of ground. The fine twigs carry small, bright leaves that turn silver as the wind moves through them.
+\end{minipage}\hfill
+\begin{minipage}[t]{235bp}\raggedright
+\headtext{Flowering cherry}
+A spray of flowers hangs low over the path. Between the pink clusters, the dark branches are still easy to trace back to the trunk.
+\end{minipage}\par
+\vfill
+\entry{0}{516}{\labeltext{BETULA\qquad PRUNUS\hfill GLADE\quad / \quad 18}}
+\end{document}

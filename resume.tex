@@ -1,0 +1,46 @@
+% Fictional example. Replace the content with your own before submitting.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.8in]{geometry}
+\usepackage{fontspec,xcolor}
+\setmainfont{TeX Gyre Pagella}[Ligatures=NoCommon]
+\setsansfont{TeX Gyre Heros}[Scale=.94,Ligatures=NoCommon]
+\ifdefined\Plain\else
+  \usepackage{silva}
+\fi
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\definecolor{forest}{HTML}{16483C}
+\definecolor{body}{HTML}{20302D}
+\definecolor{muted}{HTML}{465E56}
+\newcommand{\heading}[1]{\par\vspace{16pt}{\sffamily\bfseries\color{forest}\fontsize{11}{13}\selectfont #1\par}
+  \vspace{4pt}{\color{forest!45}\hrule height .45pt}\vspace{7pt}}
+\newcommand{\role}[3]{{\sffamily\bfseries\fontsize{11.5}{14}\selectfont #1\hfill
+  {\normalfont\sffamily\small\color{muted}#2}\par}
+  {\itshape\color{muted}#3\par}\vspace{3pt}}
+\newcommand{\point}[1]{\par\hangindent=13pt\hangafter=1
+  \makebox[13pt][l]{\color{forest}\textbullet}#1\par\vspace{3pt}}
+\begin{document}
+\fontsize{11.4}{15.2}\selectfont\color{body}\raggedright\hyphenpenalty=10000
+{\color{forest}\fontsize{39}{44}\selectfont Mara Ellis\par}
+\vspace{7pt}
+{\sffamily\bfseries\large Forest Ecologist\par}
+\vspace{5pt}
+{\sffamily\small Portland, OR \enspace|\enspace mara@example.org \enspace|\enspace (503) 555-0142\par}
+\heading{Summary}
+Forest ecologist with eight years of experience restoring riparian habitat in the Pacific Northwest. I design field surveys and turn monitoring data into planting plans for landowners and watershed councils.
+\heading{Experience}
+\role{Senior Forest Ecologist}{2022 -- Present}{Alder Basin Conservancy, Portland, OR}
+\point{Led a six-person crew restoring 340 acres of streamside forest across 12 privately owned sites.}
+\point{Raised first-year seedling survival from 68\% to 87\% by matching native species to soil moisture and shade.}
+\point{Built a field mapping workflow in QGIS that cut annual reporting time by three weeks.}
+\vspace{7pt}
+\role{Restoration Technician}{2018 -- 2022}{Cedar Fork Watershed Council, Eugene, OR}
+\point{Established 96 permanent survey plots to track canopy cover, invasive plants and natural regeneration.}
+\point{Trained 45 volunteers to identify native trees and collect consistent measurements across four watersheds.}
+\heading{Education}
+{\sffamily\bfseries B.S. in Forestry\hfill{\normalfont\sffamily\small 2018}\par}
+Oregon State University, Corvallis, OR
+\heading{Technical Skills}
+\textbf{Field methods}\quad Forest inventory, vegetation surveys, GPS mapping\par
+\textbf{Data analysis}\quad QGIS, ArcGIS Pro, R, Python, Excel
+\end{document}

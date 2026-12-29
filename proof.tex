@@ -1,0 +1,30 @@
+% Exercise asymmetric margins, different palettes, a protruding heading and
+% per-page changes. Build a second time with \def\Plain{1} to compare.
+\documentclass[11pt,twoside,a4paper]{article}
+\usepackage[inner=19mm,outer=45mm,top=30mm,bottom=30mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}[Ligatures=NoCommon]
+\usepackage[palette=honey,seed=219,dpi=100,step=12]{silva}
+\ifdefined\Plain\SilvaOff\fi
+\pagestyle{empty}
+\begin{document}
+\raggedleft
+{\Huge A clearing at dawn\par}
+The lightest color in the painting is the paper itself.\par
+\vspace{72mm}
+\hspace*{\fill}A line in the margin.\hspace*{-20mm}\par
+\vfill
+The canopy must leave this line alone.
+\clearpage
+\SilvaSetup{palette=rain}
+\raggedright
+{\Huge Under the canopy\par}
+The same margin moves to the other side of the sheet.\par
+\vspace{80mm}
+\noindent\hspace*{-21mm}A second line in the margin.\par
+\vfill
+The last line of text.
+\clearpage
+\SilvaOff
+A page without artwork.
+\end{document}

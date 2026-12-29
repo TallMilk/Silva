@@ -1,0 +1,13 @@
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.pdf
+!examples/*.pdf
+*.png
+!examples/*.png
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.DS_Store

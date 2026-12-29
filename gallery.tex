@@ -1,0 +1,39 @@
+% A full-page sampler of three generated margins. LuaLaTeX, no shell escape.
+\documentclass{article}
+\usepackage[paperwidth=828bp,paperheight=596bp,margin=0pt]{geometry}
+\usepackage{xcolor,fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}
+\pagestyle{empty}
+\definecolor{glade}{HTML}{174E38}
+\definecolor{honey}{HTML}{80551A}
+\definecolor{rain}{HTML}{195669}
+\directlua{
+  local engine=require("silva-paint")
+  function specimen(name,seed)
+    local fname="specimen-"..name.."-"..seed..".png"
+    local f=io.open(fname,"rb")
+    if f then f:close() else
+      local bytes=engine.render{height=1620,width=450,seed=seed,palette=name}
+      f=assert(io.open(fname,"wb"));assert(f:write(bytes));assert(f:close())
+    end
+    local im=img.scan{filename=fname}
+    im.width=tex.sp("252bp")
+    im.height=tex.sp("560bp")
+    img.write(im)
+  end
+}
+\newcommand{\plate}[4]{%
+  \put(#1,-578){\directlua{specimen("#2",#3)}}%
+  \put(\number\numexpr#1+132\relax,-285){\color{#2}\fontsize{27}{29}\selectfont #4}%
+  \put(\number\numexpr#1+134\relax,-303){\color{#2}\sffamily\fontsize{8.5}{11}\selectfont SEED\enspace #3}%
+}
+\AddToHook{shipout/background}{%
+  \setlength{\unitlength}{1bp}%
+  \plate{18}{glade}{17}{Glade}%
+  \plate{288}{honey}{219}{Honey}%
+  \plate{558}{rain}{81}{Rain}%
+}
+\begin{document}
+\null
+\end{document}

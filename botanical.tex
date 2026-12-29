@@ -1,0 +1,35 @@
+% Standalone five-tree plate for LuaLaTeX.
+\documentclass{article}
+\usepackage[paperwidth=1120bp,paperheight=476bp,margin=0pt]{geometry}
+\usepackage{xcolor,fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}
+\definecolor{evergreen}{HTML}{133A31}
+\definecolor{umber}{HTML}{9D4D32}
+\definecolor{sage}{HTML}{4A685F}
+\pagestyle{empty}
+\directlua{require("plates")(1180)}
+\newcommand{\study}[5]{%
+  \put(#1,-362){\directlua{
+    local im=img.scan{filename="crown-#2-1180.png"}
+    im.width=tex.sp("209.1bp")
+    im.height=tex.sp("246bp")
+    img.write(im)}}%
+  \put(#1,-389){\makebox[209bp][c]{\fontsize{20}{24}\selectfont #3}}%
+  \put(#1,-409){\makebox[209bp][c]{\color{sage}\itshape\fontsize{12}{15}\selectfont #4}}%
+  \put(#1,-432){\makebox[209bp][c]{\color{umber}\sffamily\bfseries\fontsize{8}{10}\selectfont #5}}%
+}
+\AddToHook{shipout/background}{%
+  \setlength{\unitlength}{1bp}%
+  \color{evergreen}%
+  \put(38,-36){\color{umber}\sffamily\bfseries\fontsize{9.5}{11}\selectfont SILVA\qquad / \qquad BOTANICAL STUDIES}%
+  \put(38,-85){\fontsize{37}{40}\selectfont Five ways to grow}%
+  \put(1082,-82){\makebox[0bp][r]{\itshape\fontsize{15}{17}\selectfont Watercolor on virtual paper}}%
+  \put(38,-104){\color{sage!56}\rule{1044bp}{.48bp}}%
+  \study{20}{oak}{Oak}{Quercus}{GLADE\quad / \quad 17}%
+  \study{238}{birch}{Birch}{Betula}{HONEY\quad / \quad 43}%
+  \study{456}{spruce}{Spruce}{Picea}{RAIN\quad / \quad 82}%
+  \study{674}{willow}{Willow}{Salix}{GLADE\quad / \quad 96}%
+  \study{892}{cherry}{Flowering cherry}{Prunus}{GLADE\quad / \quad 219}%
+}
+\begin{document}\null\end{document}
