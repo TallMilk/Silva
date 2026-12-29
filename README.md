@@ -1,12 +1,18 @@
 # Silva
 
-Procedural watercolor trees for finished PDFs and LuaLaTeX. Write the document normally. Silva measures the available paper, chooses planting sites, and grows a stand of trees around the existing text. Dense and blank pages can stay untouched.
+Silva grows procedural watercolor forests in the whitespace of finished PDFs and LuaLaTeX documents. Write the page first. Silva measures the space around the text and graphics, then grows into the openings it finds.
 
 <img src="examples/forest.png" width="560" alt="A sunlit forest sends two boughs between paragraphs">
 
-[Wide margin](examples/woodland.pdf) · [Botanical forms](examples/crowns.png)
+[Before](examples/woodland-plain.pdf) · [After](examples/woodland.pdf) · [Five tree species](examples/crowns.png)
 
 [Original résumé](examples/plain.pdf) · [Decorated copy](examples/finished.pdf) · [Field notes](examples/field.pdf) · [Botanical plate](examples/botanical.pdf)
+
+## What's new in 0.4.1
+
+The default mixed planting now grows a continuous forest along the clearer edge of the page. In the example above, the trunk stays in the margin while two branches reach into gaps between paragraphs. Distant trees, low foliage and a shared bank connect the scene.
+
+On a tighter page, Silva looks for smaller pockets where individual trees can grow. Blank pages and pages without a viable site stay untouched. You can keep your existing margins.
 
 ## Decorate an existing PDF
 
@@ -14,13 +20,14 @@ Install a current TeX Live distribution with `texlua` on your path, plus Python 
 
 ```sh
 python -m pip install -r requirements.txt
-python silva_pdf.py examples/plain.pdf woodland.pdf
+python silva_pdf.py examples/woodland-plain.pdf woodland.pdf --layout forest --clearance 13 --dpi 171
 ```
 
-The output filename must be new. To pick a different stand, change the seed or constrain the species.
+This builds the wide-margin example above. Choose a new output filename for each run. For your own document, start with the defaults, then try a cooler forest or a stand of cherry trees.
 
 ```sh
-python silva_pdf.py report.pdf illustrated.pdf --seed 81 --palette rain --trees 2
+python silva_pdf.py report.pdf illustrated.pdf
+python silva_pdf.py report.pdf rain.pdf --seed 81 --palette rain
 python silva_pdf.py report.pdf orchard.pdf --species cherry --water 0.75
 ```
 
@@ -52,12 +59,14 @@ Copy `silva.sty`, `silva.lua`, and all `silva-*.lua` modules to the project dire
 
 ## Options
 
-The same names work as LaTeX keys or command-line flags such as `--trees 3`.
+Use `\SilvaSetup{layout=forest}` in LuaLaTeX or `--layout forest` on the command line. The PDF command chooses the page edge automatically.
 
 | Name | Default | Meaning |
 |---|---|---|
+| layout | auto | auto, forest or adaptive. LuaLaTeX also supports classic. |
+| side | auto | LuaLaTeX only. Prefer the left or right edge, or let Silva choose. |
 | species | mixed | mixed, oak, birch, spruce, willow or cherry |
-| trees | 3 | Maximum number per page, 1–6. Sites must have room for a trunk and crown. |
+| trees | 3 | Limit individual planting sites to 1–6 per page. The forest backdrop and main trunk are separate. |
 | palette | glade | glade, honey or rain |
 | seed | 17 | Integer from 0 to 2147483646 |
 | step | 1 for PDFs, 0 for TeX | Increment the seed per physical page, 0–1000000 |
@@ -68,23 +77,25 @@ The same names work as LaTeX keys or command-line flags such as `--trees 3`.
 
 ## Forest layout
 
-The default is `layout=auto` in LuaLaTeX and `--layout auto` for existing PDFs. With mixed species this enables the full forest. For a specific species, auto retains the individual tree renderer. Use `layout=forest` or `--layout forest` to request woodland with that species as a companion where space permits. The foreground trunk and distant forest keep their broadleaf character.
+| Desired result | Layout | Species |
+|---|---|---|
+| A continuous forest wherever the page allows | `auto` | `mixed` |
+| Individual trees of one species | `auto` | A named species such as `willow` |
+| A broadleaf forest with a chosen companion species where space permits | `forest` | A named species such as `birch` |
+| Separate trees and small stands, even on a wide page | `adaptive` | Any |
+| Original margin illustration in LuaLaTeX | `classic` | Ignores species, tree count and water |
 
-```sh
-python silva_pdf.py input.pdf woodland.pdf --layout forest --seed 17 --dpi 158
-```
+For example, to favor the left edge and add birches where the ground opens up, use this LuaLaTeX setting.
 
 ```tex
-\SilvaSetup{layout=forest,side=auto,seed=17,clearance=13pt}
+\SilvaSetup{layout=forest,side=left,species=birch,seed=17,clearance=13pt}
 ```
 
 The forest planner traces unoccupied paper from both edges. A slowly varying width controls the trunks, while a second, faster profile controls how far the canopy and ground can spread. Brush strokes are fitted to the profiles during rasterization. Larger openings attract extra groups of buds. The tree fork solver connects each group to the leading trunk, checking paths against the protected area. A bank of distant trees and low foliage ties nearby roots together where there is a continuous strip of free paper.
 
 The full border needs a continuous edge with at least 58% of the page height wide enough to support the trunk. Where neither edge qualifies, Silva tries local stands. A page with no viable planting site stays plain.
 
-In LuaLaTeX `side=left` or `side=right` favors the requested edge. Use `layout=adaptive` or `--layout adaptive` for the previous site planner. LuaLaTeX also supports `layout=classic`, the original margin design that ignores species, tree count and water settings.
-
-`woodland.tex` is the original wide-margin example. Run `lualatex woodland.tex` to build directly, or use the existing PDF route on `examples/woodland-plain.pdf` with `--clearance 13 --dpi 171` to reproduce the wide example. The two routes measure obstacles differently.
+To build the wide-margin example directly from TeX, run `lualatex woodland.tex`. The two routes measure obstacles differently, so the branches may follow different paths.
 
 ## Growth model
 
